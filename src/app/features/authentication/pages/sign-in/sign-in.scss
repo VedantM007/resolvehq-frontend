@@ -427,7 +427,6 @@
   line-height: 1.6;
 }
 
-.google-button,
 .submit-button {
   display: flex;
   align-items: center;
@@ -444,6 +443,7 @@
     color 180ms ease,
     transform 160ms ease,
     box-shadow 180ms ease;
+  margin-top: 12px;
 }
 
 .google-button {
@@ -857,4 +857,120 @@ html[data-theme='dark'] {
 .required-indicator {
   color: #dc2626;
   font-weight: 700;
+}
+
+
+
+/* =========================================
+   SIGN-IN PAGE — VIEWPORT FIT
+   ========================================= */
+
+@media (min-width: 761px) {
+  :host {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .signin-page {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .brand-panel {
+    min-width: 0;
+    min-height: 0;
+    padding-block: clamp(24px, 4vh, 40px);
+  }
+
+  .brand-content {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .brand-message {
+    margin-top: clamp(24px, 4vh, 48px);
+  }
+
+  .support-visual {
+    min-height: 0;
+  }
+
+  .form-panel {
+    min-width: 0;
+    min-height: 0;
+    padding-block: clamp(24px, 5vh, 48px);
+    overflow: hidden;
+  }
+
+  .form-container {
+    min-width: 0;
+  }
+
+  .form-heading {
+    margin-bottom: 16px;
+  }
+
+  .form-header p {
+    margin: 0 0 16px;
+    color: var(--resolve-text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .signup-prompt {
+    margin-top: 16px;
+  }
+
+  .security-note {
+    margin-top: 16px;
+  }
+}
+
+/* Compact desktop/laptop screens */
+@media (min-width: 761px) and (max-height: 800px) {
+  .brand-message {
+    margin-top: 20px;
+  }
+
+  .brand-message h1 {
+    margin-block: 12px;
+    font-size: clamp(28px, 3vw, 38px);
+  }
+
+  .brand-message > p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .support-visual {
+    min-height: 170px;
+  }
+
+  .ticket-card {
+    padding: 18px;
+  }
+
+  .ticket-label {
+    margin-top: 12px;
+  }
+
+  .ticket-description {
+    margin-bottom: 12px;
+  }
+
+  .ticket-footer {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .brand-footer {
+    padding-top: 12px;
+  }
 }

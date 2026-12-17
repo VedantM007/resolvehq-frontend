@@ -11,10 +11,10 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'auth/sign-up',
+    redirectTo: 'auth/sign-in',
   },
   {
     path: '**',
-    redirectTo: 'auth/sign-up',
+    redirectTo: 'auth/sign-in',
   },
 ];

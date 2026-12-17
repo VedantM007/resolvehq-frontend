@@ -41,3 +41,8 @@ Desktop.ini
 # Temporary files
 tmp/
 temp/
+
+# Environment files
+src/environments/environment.ts
+src/environments/environment.production.ts
+!src/environments/environment.example.ts

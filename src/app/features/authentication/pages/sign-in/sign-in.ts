@@ -1,12 +1,7 @@
-
-import { Component } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { AuthService } from '@auth0/auth0-angular';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,48 +11,50 @@ import { MatInputModule } from '@angular/material/input';
   selector: 'app-sign-in',
   standalone: true,
   imports: [
-    ReactiveFormsModule,
-    RouterLink,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
+  FormsModule,
+  ReactiveFormsModule,
+  RouterLink,
+  MatButtonModule,
+  MatFormFieldModule,
+  MatIconModule,
+  MatInputModule,
   ],
   templateUrl: './sign-in.html',
   styleUrl: './sign-in.scss',
 })
 export class SignIn {
-  showPassword = false;
+  private readonly authService = inject(AuthService);
+
+  isRedirecting = false;
   statusMessage = '';
 
-  readonly signInForm = new FormGroup({
-    email: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, Validators.email],
-    }),
-    password: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required],
-    }),
+  readonly email = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.email],
   });
 
-  get email() {
-    return this.signInForm.controls.email;
-  }
-
-  get password() {
-    return this.signInForm.controls.password;
-  }
-
-  onSubmit(): void {
-    this.signInForm.markAllAsTouched();
+  onSignIn(): void {
+    this.email.markAsTouched();
     this.statusMessage = '';
 
-    if (this.signInForm.invalid) {
+    if (this.email.invalid || this.isRedirecting) {
       return;
     }
 
-    this.statusMessage =
-      'Your details are valid. Sign-in will be available after Auth0 integration.';
+    this.isRedirecting = true;
+
+    this.authService
+      .loginWithRedirect({
+        authorizationParams: {
+          login_hint: this.email.value.trim(),
+        },
+      })
+      .subscribe({
+        error: () => {
+          this.isRedirecting = false;
+          this.statusMessage =
+            'Unable to start sign-in. Please try again.';
+        },
+      });
   }
 }
