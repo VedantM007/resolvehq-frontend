@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { authGuardFn } from '@auth0/auth0-angular';
 
 export const routes: Routes = [
   {
@@ -6,6 +7,14 @@ export const routes: Routes = [
     loadChildren: () =>
       import('./features/authentication/authentication.routes').then(
         (m) => m.AUTHENTICATION_ROUTES,
+      ),
+  },
+  {
+    path: 'dashboard',
+    canActivate: [authGuardFn],
+    loadComponent: () =>
+      import('./features/dashboard/pages/dashboard/dashboard').then(
+        (m) => m.Dashboard,
       ),
   },
   {

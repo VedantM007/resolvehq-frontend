@@ -1,14 +1,31 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
 import { AuthenticatedUser } from './models/authenticated-user';
+import { AuthApi } from './auth-api';
+import { CurrentUser } from './models/current-user.interface';
 
 @Injectable({
     providedIn: 'root',
 })
 export class AuthState {
-private readonly authService = inject(AuthService);
 
+private readonly authService = inject(AuthService);
+private readonly authApiService = inject(AuthApi);
+
+constructor() {
+  effect(() => {
+    if (this.isLoading()) {
+      return;
+    }
+
+    if (this.isAuthenticated()) {
+      this.loadCurrentUser();
+    } else {
+      this.currentUserState.set(null);
+    }
+  });
+}
  private readonly auth0User = toSignal(this.authService.user$, {
     initialValue: null,
   });
@@ -37,8 +54,14 @@ private readonly authService = inject(AuthService);
       emailVerified: auth0User.email_verified,
     };
   });
+  
+private readonly currentUserState =
+  signal<CurrentUser | null>(null);
 
+readonly currentUser = this.currentUserState.asReadonly();
    logout(): void {
+    this.currentUserState.set(null);
+    
     this.authService
       .logout({
         logoutParams: {
@@ -47,4 +70,16 @@ private readonly authService = inject(AuthService);
       })
       .subscribe();
   }
+
+  loadCurrentUser(): void {
+  this.authApiService.getCurrentUser().subscribe({
+    next: (response) => {
+      this.currentUserState.set(response.data);
+    },
+    error: (error) => {
+      console.error('Unable to load current user profile.', error);
+      this.currentUserState.set(null);
+    },
+  });
+}
 }
