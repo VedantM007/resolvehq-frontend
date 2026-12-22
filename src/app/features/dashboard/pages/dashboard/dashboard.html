@@ -1,6 +1,18 @@
- <h1>ResolveHQ Dashboard</h1>
-    <p>You are successfully authenticated.</p>
 
-    <button type="button" (click)="logout()">
-      Logout
-    </button>
+<h1>ResolveHQ Dashboard</h1>
+
+@if (isProfileLoading()) {
+  <p>Loading your profile...</p>
+} @else if (profileError()) {
+  <p role="alert">{{ profileError() }}</p>
+} @else if (currentUser(); as user) {
+  <p>Welcome, {{ user.firstName }}!</p>
+  <p>Email: {{ user.email }}</p>
+  <p>Role: {{ user.role }}</p>
+} @else {
+  <p>You are authenticated, but your profile is unavailable.</p>
+}
+
+<button type="button" (click)="logout()">
+  Logout
+</button>

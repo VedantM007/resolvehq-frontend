@@ -1,7 +1,7 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
-import { Subscription } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 import { AuthenticatedUser } from './models/authenticated-user';
 import { AuthApi } from './auth-api';
@@ -18,6 +18,12 @@ export class AuthState {
 
   private readonly currentUserState = signal<CurrentUser | null>(null);
   readonly currentUser = this.currentUserState.asReadonly();
+
+  private readonly isProfileLoadingState = signal(false);
+  readonly isProfileLoading = this.isProfileLoadingState.asReadonly();
+
+  private readonly profileErrorState = signal<string | null>(null);
+  readonly profileError = this.profileErrorState.asReadonly();
 
   private readonly auth0User = toSignal(this.authService.user$, {
     initialValue: null,
@@ -56,18 +62,32 @@ export class AuthState {
 
       if (!this.isAuthenticated()) {
         this.currentUserState.set(null);
+        this.profileErrorState.set(null);
         return;
       }
 
-      const request = this.authApiService.getCurrentUser().subscribe({
-        next: (response) => {
-          this.currentUserState.set(response.data);
-        },
-        error: (error) => {
-          console.error('Unable to load current user profile.', error);
-          this.currentUserState.set(null);
-        },
-      });
+      this.isProfileLoadingState.set(true);
+      this.profileErrorState.set(null);
+
+      const request = this.authApiService
+        .getCurrentUser()
+        .pipe(
+          finalize(() => {
+            this.isProfileLoadingState.set(false);
+          }),
+        )
+        .subscribe({
+          next: (response) => {
+            this.currentUserState.set(response.data);
+          },
+          error: (error) => {
+            console.error('Unable to load current user profile.', error);
+            this.currentUserState.set(null);
+            this.profileErrorState.set(
+              'Unable to load your profile. Please try again.',
+            );
+          },
+        });
 
       this.currentUserRequest = request;
 
@@ -86,6 +106,8 @@ export class AuthState {
     this.currentUserRequest = null;
 
     this.currentUserState.set(null);
+    this.profileErrorState.set(null);
+    this.isProfileLoadingState.set(false);
 
     this.authService
       .logout({
