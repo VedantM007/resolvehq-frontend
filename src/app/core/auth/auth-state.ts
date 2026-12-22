@@ -1,32 +1,25 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AuthService } from '@auth0/auth0-angular';
+import { Subscription } from 'rxjs';
+
 import { AuthenticatedUser } from './models/authenticated-user';
 import { AuthApi } from './auth-api';
 import { CurrentUser } from './models/current-user.interface';
 
 @Injectable({
-    providedIn: 'root',
+  providedIn: 'root',
 })
 export class AuthState {
+  private readonly authService = inject(AuthService);
+  private readonly authApiService = inject(AuthApi);
 
-private readonly authService = inject(AuthService);
-private readonly authApiService = inject(AuthApi);
+  private currentUserRequest: Subscription | null = null;
 
-constructor() {
-  effect(() => {
-    if (this.isLoading()) {
-      return;
-    }
+  private readonly currentUserState = signal<CurrentUser | null>(null);
+  readonly currentUser = this.currentUserState.asReadonly();
 
-    if (this.isAuthenticated()) {
-      this.loadCurrentUser();
-    } else {
-      this.currentUserState.set(null);
-    }
-  });
-}
- private readonly auth0User = toSignal(this.authService.user$, {
+  private readonly auth0User = toSignal(this.authService.user$, {
     initialValue: null,
   });
 
@@ -39,7 +32,7 @@ constructor() {
     initialValue: true,
   });
 
-   readonly user = computed<AuthenticatedUser | null>(() => {
+  readonly user = computed<AuthenticatedUser | null>(() => {
     const auth0User = this.auth0User();
 
     if (!auth0User?.sub) {
@@ -54,14 +47,46 @@ constructor() {
       emailVerified: auth0User.email_verified,
     };
   });
-  
-private readonly currentUserState =
-  signal<CurrentUser | null>(null);
 
-readonly currentUser = this.currentUserState.asReadonly();
-   logout(): void {
+  constructor() {
+    effect((onCleanup) => {
+      if (this.isLoading()) {
+        return;
+      }
+
+      if (!this.isAuthenticated()) {
+        this.currentUserState.set(null);
+        return;
+      }
+
+      const request = this.authApiService.getCurrentUser().subscribe({
+        next: (response) => {
+          this.currentUserState.set(response.data);
+        },
+        error: (error) => {
+          console.error('Unable to load current user profile.', error);
+          this.currentUserState.set(null);
+        },
+      });
+
+      this.currentUserRequest = request;
+
+      onCleanup(() => {
+        request.unsubscribe();
+
+        if (this.currentUserRequest === request) {
+          this.currentUserRequest = null;
+        }
+      });
+    });
+  }
+
+  logout(): void {
+    this.currentUserRequest?.unsubscribe();
+    this.currentUserRequest = null;
+
     this.currentUserState.set(null);
-    
+
     this.authService
       .logout({
         logoutParams: {
@@ -70,16 +95,4 @@ readonly currentUser = this.currentUserState.asReadonly();
       })
       .subscribe();
   }
-
-  loadCurrentUser(): void {
-  this.authApiService.getCurrentUser().subscribe({
-    next: (response) => {
-      this.currentUserState.set(response.data);
-    },
-    error: (error) => {
-      console.error('Unable to load current user profile.', error);
-      this.currentUserState.set(null);
-    },
-  });
-}
 }

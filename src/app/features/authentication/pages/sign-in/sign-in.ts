@@ -44,17 +44,21 @@ export class SignIn {
     this.isRedirecting = true;
 
     this.authService
-      .loginWithRedirect({
-        authorizationParams: {
-          login_hint: this.email.value.trim(),
-        },
-      })
-      .subscribe({
-        error: () => {
-          this.isRedirecting = false;
-          this.statusMessage =
-            'Unable to start sign-in. Please try again.';
-        },
-      });
+  .loginWithRedirect({
+    appState: {
+      target: '/dashboard',
+    },
+    authorizationParams: {
+      connection: 'google-oauth2',
+      login_hint: this.email.value,
+    },
+  })
+  .subscribe({
+    error: () => {
+      this.isRedirecting = false;
+      this.statusMessage =
+        'Unable to start sign-in. Please try again.';
+    },
+  });
   }
 }
