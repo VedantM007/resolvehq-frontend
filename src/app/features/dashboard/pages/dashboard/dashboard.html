@@ -1,18 +1,380 @@
+<div class="dashboard-page">
+  @if (isProfileLoading()) {
+    <div class="status-banner status-info" role="status">
+      <mat-icon>sync</mat-icon>
+      <span>Loading your profile...</span>
+    </div>
+  } @else if (profileError()) {
+    <div class="status-banner status-error" role="alert">
+      <mat-icon>error_outline</mat-icon>
+      <span>{{ profileError() }}</span>
+    </div>
+  }
 
-<h1>ResolveHQ Dashboard</h1>
+  <header class="page-header">
+    <div class="page-title-group">
+      <div class="workspace-eyebrow">
+        <span class="workspace-pill">
+          <span class="workspace-dot" aria-hidden="true"></span>
+          Customer Workspace
+        </span>
+        <span class="updated-meta">• Updated just now</span>
+      </div>
 
-@if (isProfileLoading()) {
-  <p>Loading your profile...</p>
-} @else if (profileError()) {
-  <p role="alert">{{ profileError() }}</p>
-} @else if (currentUser(); as user) {
-  <p>Welcome, {{ user.firstName }}!</p>
-  <p>Email: {{ user.email }}</p>
-  <p>Role: {{ user.role }}</p>
-} @else {
-  <p>You are authenticated, but your profile is unavailable.</p>
-}
+      <h1 class="page-title">My Tickets</h1>
 
-<button type="button" (click)="logout()">
-  Logout
-</button>
+      @if (currentUser(); as user) {
+        <p class="page-subtitle">
+          Welcome, <strong>{{ user.firstName }}</strong> ({{ user.email }} ·
+          {{ user.role }}). Track, prioritize, and manage your support requests.
+        </p>
+      } @else {
+        <p class="page-subtitle">
+          Track, prioritize, and manage support requests submitted by you.
+        </p>
+      }
+    </div>
+
+    <div class="page-actions">
+      <button class="btn-secondary" type="button" (click)="clearFilters()">
+        <mat-icon>refresh</mat-icon>
+        <span>Refresh</span>
+      </button>
+
+      <button class="btn-primary" type="button">
+        <mat-icon>add</mat-icon>
+        <span>Create Ticket</span>
+      </button>
+
+      <button class="btn-secondary" type="button" (click)="logout()">
+        <mat-icon>logout</mat-icon>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="summary-grid" aria-label="Ticket summary">
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-label">OPEN</span>
+        <div class="summary-icon summary-icon-blue">
+          <mat-icon>inbox</mat-icon>
+        </div>
+      </div>
+
+      <div class="summary-metric">
+        <span class="metric-value">{{ openCount() }}</span>
+        <span class="metric-trend metric-trend-blue">→ Steady</span>
+      </div>
+
+      <p class="summary-description">
+        Active inquiries being handled by our support engineers
+      </p>
+
+      <button
+        class="summary-action summary-action-blue"
+        type="button"
+        (click)="setStatusFilter('Open')"
+      >
+        <span>Filter by open status</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-label summary-label-amber">
+          AWAITING YOUR RESPONSE
+        </span>
+        <div class="summary-icon summary-icon-amber">
+          <mat-icon>mark_chat_unread</mat-icon>
+        </div>
+      </div>
+
+      <div class="summary-metric">
+        <span class="metric-value">{{ awaitingResponseCount() }}</span>
+        <span class="metric-tag metric-tag-amber">Action Needed</span>
+      </div>
+
+      <p class="summary-description">
+        Agent provided details or steps; awaiting your confirmation
+      </p>
+
+      <button
+        class="summary-action summary-action-amber"
+        type="button"
+        (click)="setStatusFilter('Awaiting Your Response')"
+      >
+        <span>View pending replies</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-label">RESOLVED</span>
+        <div class="summary-icon summary-icon-green">
+          <mat-icon>check_circle_outline</mat-icon>
+        </div>
+      </div>
+
+      <div class="summary-metric">
+        <span class="metric-value">{{ resolvedCount() }}</span>
+        <span class="metric-trend">Past 30 days</span>
+      </div>
+
+      <p class="summary-description">
+        Past tickets verified and successfully concluded
+      </p>
+
+      <button
+        class="summary-action summary-action-green"
+        type="button"
+        (click)="setStatusFilter('Resolved')"
+      >
+        <span>View resolved archive</span>
+        <mat-icon>arrow_forward</mat-icon>
+      </button>
+    </article>
+  </section>
+
+  <section class="filters-card" aria-label="Filter tickets">
+    <div class="filters-row">
+      <label class="filter-search">
+        <mat-icon>search</mat-icon>
+        <input
+          type="search"
+          [value]="searchQuery()"
+          (input)="onSearchInput($event)"
+          placeholder="Search by ticket ID (e.g. RES-2489) or subject..."
+          aria-label="Search tickets"
+        />
+      </label>
+
+      <div class="filter-selects">
+        <select
+          class="filter-select"
+          [value]="selectedStatus()"
+          (change)="onStatusChange($event)"
+          aria-label="Filter by status"
+        >
+          <option value="All">All Statuses</option>
+          <option value="Open">Open</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Awaiting Your Response">Awaiting Your Response</option>
+          <option value="Resolved">Resolved</option>
+        </select>
+
+        <select
+          class="filter-select"
+          [value]="selectedPriority()"
+          (change)="onPriorityChange($event)"
+          aria-label="Filter by priority"
+        >
+          <option value="All">All Priorities</option>
+          <option value="Urgent">Urgent</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+
+        <select
+          class="filter-select"
+          [value]="sortBy()"
+          (change)="onSortChange($event)"
+          aria-label="Sort tickets"
+        >
+          <option value="recent">Sort: Most recently updated</option>
+          <option value="oldest">Sort: Oldest updated</option>
+          <option value="priority">Sort: Highest priority</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="active-filters">
+      <span class="active-filters-label">FILTERING:</span>
+      @if (currentUser(); as user) {
+        <span class="filter-chip">
+          Submitted by {{ user.firstName }} (You)
+        </span>
+      }
+      <span class="filter-chip filter-chip-accent">
+        {{ selectedStatus() === 'All' ? 'All Statuses' : selectedStatus() }}
+      </span>
+      @if (selectedPriority() !== 'All') {
+        <span class="filter-chip filter-chip-accent">
+          Priority: {{ selectedPriority() }}
+        </span>
+      }
+      @if (hasActiveFilters()) {
+        <button class="clear-filters-link" type="button" (click)="clearFilters()">
+          Clear filters
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="tickets-card" aria-label="Tickets list">
+    @if (filteredTickets().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <mat-icon>search_off</mat-icon>
+        </div>
+        <h2>No matching tickets</h2>
+        <p>Try another search term or clear your active filters.</p>
+        <button class="btn-secondary" type="button" (click)="clearFilters()">
+          Clear filters
+        </button>
+      </div>
+    } @else {
+      <div class="table-wrapper">
+        <table class="tickets-table">
+          <thead>
+            <tr>
+              <th scope="col">TICKET ID</th>
+              <th scope="col">SUBJECT &amp; CATEGORY</th>
+              <th scope="col">STATUS</th>
+              <th scope="col">PRIORITY</th>
+              <th scope="col">ASSIGNED AGENT</th>
+              <th scope="col">LAST UPDATED</th>
+              <th scope="col" class="actions-col">ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ticket of filteredTickets(); track ticket.id) {
+              <tr>
+                <td class="cell-id">
+                  <a href="#" (click)="$event.preventDefault()">
+                    {{ ticket.id }}
+                  </a>
+                </td>
+
+                <td class="cell-subject">
+                  <div class="subject-header">
+                    <span class="subject-title">{{ ticket.subject }}</span>
+                    @if (ticket.hasNewReply) {
+                      <span class="new-reply-badge">New reply</span>
+                    }
+                  </div>
+                  <div class="subject-meta">
+                    <span class="category-chip">{{ ticket.category }}</span>
+                    <span class="subject-summary">• {{ ticket.summary }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  <span class="status-badge" [class]="statusClass(ticket.status)">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {{ ticket.status }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="priority-badge"
+                    [class]="priorityClass(ticket.priority)"
+                  >
+                    <mat-icon>{{ priorityIcon(ticket.priority) }}</mat-icon>
+                    {{ ticket.priority }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="agent-cell">
+                    <div class="agent-avatar">
+                      {{ ticket.assignedAgent.charAt(0) }}
+                    </div>
+                    <div class="agent-info">
+                      <span class="agent-name">{{ ticket.assignedAgent }}</span>
+                      <span class="agent-role">{{ ticket.agentRole }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <td class="cell-updated">{{ ticket.lastUpdated }}</td>
+
+                <td class="actions-col">
+                  <button
+                    class="row-action-btn"
+                    type="button"
+                    aria-label="Ticket actions"
+                  >
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-ticket-list">
+        @for (ticket of filteredTickets(); track ticket.id) {
+          <article class="mobile-ticket-card">
+            <div class="mobile-card-top">
+              <a
+                class="ticket-id-link"
+                href="#"
+                (click)="$event.preventDefault()"
+              >
+                {{ ticket.id }}
+              </a>
+              <span class="status-badge" [class]="statusClass(ticket.status)">
+                <span class="status-dot" aria-hidden="true"></span>
+                {{ ticket.status }}
+              </span>
+            </div>
+
+            <h3 class="mobile-ticket-subject">{{ ticket.subject }}</h3>
+
+            <div class="subject-meta">
+              <span class="category-chip">{{ ticket.category }}</span>
+              <span class="subject-summary">• {{ ticket.summary }}</span>
+            </div>
+
+            <div class="mobile-card-footer">
+              <span class="agent-name">{{ ticket.assignedAgent }}</span>
+              <div class="mobile-card-right">
+                <span
+                  class="priority-badge"
+                  [class]="priorityClass(ticket.priority)"
+                >
+                  <mat-icon>{{ priorityIcon(ticket.priority) }}</mat-icon>
+                  {{ ticket.priority }}
+                </span>
+                <span class="cell-updated">{{ ticket.lastUpdated }}</span>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <footer class="table-footer">
+        <span class="table-count">
+          Showing <strong>1 to {{ filteredTickets().length }}</strong> of
+          <strong>{{ tickets().length }}</strong> tickets
+        </span>
+
+        <div class="pagination-controls">
+          <button
+            class="page-btn"
+            type="button"
+            disabled
+            aria-label="Previous page"
+          >
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <button class="page-btn page-btn-active" type="button">1</button>
+          <button
+            class="page-btn"
+            type="button"
+            disabled
+            aria-label="Next page"
+          >
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+        </div>
+      </footer>
+    }
+  </section>
+</div>

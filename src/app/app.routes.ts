@@ -9,14 +9,25 @@ export const routes: Routes = [
         (m) => m.AUTHENTICATION_ROUTES,
       ),
   },
-  {
-    path: 'dashboard',
-    canActivate: [authGuardFn],
-    loadComponent: () =>
-      import('./features/dashboard/pages/dashboard/dashboard').then(
-        (m) => m.Dashboard,
-      ),
-  },
+  
+{
+  path: 'dashboard',
+  canActivate: [authGuardFn],
+  loadComponent: () =>
+    import('./layouts/customer-layout/customer-layout').then(
+      (m) => m.CustomerLayout,
+    ),
+  children: [
+    {
+      path: '',
+      loadComponent: () =>
+        import('./features/dashboard/pages/dashboard/dashboard').then(
+          (m) => m.Dashboard,
+        ),
+    },
+  ],
+},
+
   {
     path: '',
     pathMatch: 'full',

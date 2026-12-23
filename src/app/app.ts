@@ -1,9 +1,7 @@
-import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { RouterOutlet } from '@angular/router';
-
-type AppTheme = 'light' | 'dark';
+import { Router, RouterOutlet } from '@angular/router';
+import { ThemeService } from './core/theme/theme.service';
 
 @Component({
   selector: 'app-root',
@@ -13,37 +11,17 @@ type AppTheme = 'light' | 'dark';
   styleUrl: './app.scss',
 })
 export class App {
-  private readonly document = inject(DOCUMENT);
-  private readonly storageKey = 'resolvehq-theme';
+  private readonly router = inject(Router);
+  private readonly themeService = inject(ThemeService);
+
   readonly currentYear = new Date().getFullYear();
-  theme: AppTheme = 'light';
-
-  constructor() {
-    try {
-      const savedTheme = localStorage.getItem(this.storageKey);
-
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        this.theme = savedTheme;
-      }
-    } catch {
-      // The app still works when browser storage is unavailable.
-    }
-
-    this.applyTheme();
-  }
+  readonly theme = this.themeService.theme;
 
   toggleTheme(): void {
-    this.theme = this.theme === 'light' ? 'dark' : 'light';
-    this.applyTheme();
-
-    try {
-      localStorage.setItem(this.storageKey, this.theme);
-    } catch {
-      // The theme remains usable for the current session.
-    }
+    this.themeService.toggleTheme();
   }
 
-  private applyTheme(): void {
-    this.document.documentElement.setAttribute('data-theme', this.theme);
+  get isAuthRoute(): boolean {
+    return this.router.url.startsWith('/auth');
   }
 }

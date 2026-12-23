@@ -1,0 +1,213 @@
+<div
+  class="customer-layout"
+  [class.layout-collapsed]="isSidebarCollapsed()"
+>
+  @if (isSidebarOpen()) {
+    <button
+      class="sidebar-backdrop"
+      type="button"
+      aria-label="Close navigation"
+      (click)="closeSidebar()"
+    ></button>
+  }
+
+  <aside
+    class="sidebar"
+    [class.sidebar-open]="isSidebarOpen()"
+    [class.sidebar-collapsed]="isSidebarCollapsed()"
+    aria-label="Customer navigation"
+  >
+    <div class="sidebar-brand">
+      <div class="brand-identity">
+        <div class="brand-mark">R</div>
+
+        <div class="brand-details">
+          <span class="brand-name">ResolveHQ</span>
+          <span class="brand-subtitle">CUSTOMER PORTAL</span>
+        </div>
+      </div>
+
+      <button
+        class="sidebar-collapse-toggle"
+        type="button"
+        [attr.aria-label]="
+          isSidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'
+        "
+        [attr.aria-expanded]="!isSidebarCollapsed()"
+        [title]="isSidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+        (click)="toggleSidebarCollapse()"
+      >
+        <mat-icon>
+          {{
+            isSidebarCollapsed()
+              ? 'keyboard_double_arrow_right'
+              : 'keyboard_double_arrow_left'
+          }}
+        </mat-icon>
+      </button>
+
+      <button
+        class="mobile-close"
+        type="button"
+        aria-label="Close navigation"
+        (click)="closeSidebar()"
+      >
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+
+    <nav class="sidebar-navigation">
+      <span class="nav-section-label">WORKSPACE</span>
+
+      <a
+        class="nav-item"
+        routerLink="/dashboard"
+        routerLinkActive="nav-item-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        title="My Tickets"
+        aria-label="My Tickets"
+        (click)="closeSidebar()"
+      >
+        <mat-icon>confirmation_number</mat-icon>
+        <span class="nav-item-text">My Tickets</span>
+        <span class="nav-count">6</span>
+      </a>
+
+      <a
+        class="nav-item"
+        href="#"
+        title="Create Ticket"
+        aria-label="Create Ticket"
+        (click)="$event.preventDefault()"
+      >
+        <mat-icon>add_circle_outline</mat-icon>
+        <span class="nav-item-text">Create Ticket</span>
+      </a>
+
+      <span class="nav-section-label nav-section-spaced">ACCOUNT</span>
+
+      <a
+        class="nav-item"
+        href="#"
+        title="Profile & Settings"
+        aria-label="Profile & Settings"
+        (click)="$event.preventDefault()"
+      >
+        <mat-icon>person_outline</mat-icon>
+        <span class="nav-item-text">Profile &amp; Settings</span>
+      </a>
+
+      <span class="nav-section-label nav-section-spaced">RESOURCES</span>
+
+      <a
+        class="nav-item"
+        href="#"
+        title="Help Center"
+        aria-label="Help Center"
+        (click)="$event.preventDefault()"
+      >
+        <mat-icon>help_outline</mat-icon>
+        <span class="nav-item-text">Help Center</span>
+      </a>
+
+      <a
+        class="nav-item"
+        href="#"
+        title="Documentation"
+        aria-label="Documentation"
+        (click)="$event.preventDefault()"
+      >
+        <mat-icon>menu_book</mat-icon>
+        <span class="nav-item-text">Documentation</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span class="organization-label">YOUR ORGANIZATION</span>
+
+      <div class="organization-card" title="Organization">
+        <div class="organization-mark">
+          <mat-icon>apartment</mat-icon>
+        </div>
+        <div class="organization-details">
+          <span class="organization-name">Organization</span>
+          <span class="organization-role">Customer Portal</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="customer-main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation"
+          (click)="toggleSidebar()"
+        >
+          <mat-icon>menu</mat-icon>
+        </button>
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <span class="breadcrumb-root">Customer Portal</span>
+          <span class="breadcrumb-separator" aria-hidden="true">/</span>
+          <strong class="breadcrumb-current">My Tickets</strong>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="global-search">
+          <mat-icon>search</mat-icon>
+
+          <input
+            type="search"
+            placeholder="Search tickets..."
+            aria-label="Global search"
+          />
+
+          <kbd>⌘K</kbd>
+        </label>
+
+        <button
+          class="topbar-icon-button"
+          type="button"
+          (click)="toggleTheme()"
+          [attr.aria-label]="
+            isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'
+          "
+          [attr.aria-pressed]="isDarkTheme()"
+          [title]="isDarkTheme() ? 'Switch to light theme' : 'Switch to dark theme'"
+        >
+          <mat-icon>
+            {{ isDarkTheme() ? 'light_mode' : 'dark_mode' }}
+          </mat-icon>
+        </button>
+
+        <button
+          class="topbar-icon-button notification-button"
+          type="button"
+          aria-label="Notifications"
+          title="Notifications"
+        >
+          <mat-icon>notifications_none</mat-icon>
+          <span class="notification-dot" aria-hidden="true"></span>
+        </button>
+
+        <div class="profile-control" [attr.aria-label]="userDisplayName()">
+          <div class="profile-avatar">{{ userInitials() }}</div>
+          <div class="profile-meta">
+            <span class="profile-name">{{ userDisplayName() }}</span>
+            @if (currentUser()?.email; as email) {
+              <span class="profile-email">{{ email }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

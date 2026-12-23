@@ -1,19 +1,25 @@
-<button
-  class="theme-toggle"
-  type="button"
-  (click)="toggleTheme()"
-  [attr.aria-label]="
-    theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
-  "
-  [attr.aria-pressed]="theme === 'dark'"
->
-  <mat-icon>
-    {{ theme === 'light' ? 'dark_mode' : 'light_mode' }}
-  </mat-icon>
-  <span>{{ theme === 'light' ? 'Dark mode' : 'Light mode' }}</span>
-</button>
+@if (isAuthRoute) {
+  <button
+    class="theme-toggle"
+    type="button"
+    (click)="toggleTheme()"
+    [attr.aria-label]="
+      theme() === 'light' ? 'Switch to dark theme' : 'Switch to light theme'
+    "
+    [attr.aria-pressed]="theme() === 'dark'"
+  >
+    <mat-icon>
+      {{ theme() === 'light' ? 'dark_mode' : 'light_mode' }}
+    </mat-icon>
+    <span>{{ theme() === 'light' ? 'Dark mode' : 'Light mode' }}</span>
+  </button>
+}
 
-<div class="app-layout">
+<div
+  class="app-layout"
+  [class.auth-layout]="isAuthRoute"
+  [class.workspace-layout]="!isAuthRoute"
+>
   <div class="app-content">
     <router-outlet />
   </div>
