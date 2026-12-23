@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuardFn } from '@auth0/auth0-angular';
-
+import { rootRedirectGuard } from './core/auth/root-redirect.guard';
 export const routes: Routes = [
   {
     path: 'auth',
@@ -28,11 +28,12 @@ export const routes: Routes = [
   ],
 },
 
-  {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'auth/sign-in',
-  },
+ {
+  path: '',
+  pathMatch: 'full',
+  canActivate: [rootRedirectGuard],
+  children: [],
+},
   {
     path: '**',
     redirectTo: 'auth/sign-in',
